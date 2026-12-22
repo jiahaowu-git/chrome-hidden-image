@@ -1,0 +1,13 @@
+{
+  "name": "quietview-chrome-extension",
+  "version": "2.0.0",
+  "private": true,
+  "description": "隐图 QuietView — 一键隐藏网页图片并将文字统一为中性灰的 Chrome 扩展（Manifest V3，零依赖）",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

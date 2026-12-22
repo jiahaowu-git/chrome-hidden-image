@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuietView 功能验证页</title>
+  <style>
+    :root {
+      --ink: #18212f;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --card: #ffffff;
+      --accent: #0d9488;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f3f5f2;
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+    }
+    .page { max-width: 1040px; margin: 0 auto; padding: 28px 24px 64px; }
+    header.top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    header.top h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; color: #0f172a; }
+    header.top p { margin: 4px 0 0; color: #475467; font-size: 14px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 999px;
+      background: #e6f7f3; color: #0f766e; font-size: 12px; font-weight: 600;
+      border: 1px solid #b9e7de;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.04);
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 16px; color: #0f172a; }
+    .panel .hint { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+    .media-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .media-item { min-width: 0; }
+    .media-item .label { margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .thumb, #fixture-img, #fixture-picture img, #fixture-video, #fixture-canvas, #fixture-svg, .bg-box {
+      display: block; width: 100%; height: 86px; border-radius: 10px; object-fit: cover; background-color: #f2f4f7;
+    }
+    #fixture-svg { background: #fff7ed; }
+    .bg-inline {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fb923c'/%3E%3Cstop offset='1' stop-color='%23e11d48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='96' r='52' fill='%23fff7ed' opacity='.92'/%3E%3Cpath d='M0 360 L170 175 L310 300 L430 190 L640 360 Z' fill='%237c2d12' opacity='.72'/%3E%3Cpath d='M0 360 L90 250 L200 360 Z' fill='%239a3412' opacity='.8'/%3E%3C/svg%3E");
+      background-size: cover; background-position: center;
+    }
+    .bg-class {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fb923c'/%3E%3Cstop offset='1' stop-color='%23e11d48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='96' r='52' fill='%23fff7ed' opacity='.92'/%3E%3Cpath d='M0 360 L170 175 L310 300 L430 190 L640 360 Z' fill='%237c2d12' opacity='.72'/%3E%3Cpath d='M0 360 L90 250 L200 360 Z' fill='%239a3412' opacity='.8'/%3E%3C/svg%3E");
+      background-size: cover; background-position: center;
+    }
+    .bg-gradient { background-image: linear-gradient(135deg, #f59e0b, #ec4899 55%, #6366f1); }
+    .pseudo-wrap { position: relative; height: 86px; border-radius: 10px; background: #f5f3ff; overflow: hidden; }
+    #fixture-pseudo::before {
+      content: ""; position: absolute; inset: 14px auto auto 14px; width: 58px; height: 58px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Crect width='88' height='88' rx='16' fill='%23a855f7'/%3E%3Ccircle cx='44' cy='44' r='20' fill='%23f5d0fe'/%3E%3C/svg%3E"); background-size: cover; border-radius: 14px;
+    }
+    .text-demo p, .text-demo h3 { margin: 0 0 8px; }
+    #colored-title { color: #dc2626; font-size: 18px; }
+    #fill-color { -webkit-text-fill-color: #2563eb; color: #2563eb; font-weight: 600; }
+    #gradient-text {
+      font-size: 20px; font-weight: 800;
+      background: linear-gradient(90deg, #e11d48, #f59e0b, #10b981);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent; -webkit-text-fill-color: transparent;
+    }
+    #link-color { color: #7c3aed; }
+    .inline-fields { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    input, textarea, select, button {
+      font: inherit; font-size: 13px; border-radius: 8px; border: 1px solid #d0d5dd; padding: 6px 9px; background: #fff;
+    }
+    #btn-color { background: #fef2f2; color: #b91c1c; border-color: #fecaca; font-weight: 600; }
+    #input-color { color: #047857; }
+    #textarea-color { color: #c2410c; width: 100%; min-height: 54px; resize: vertical; }
+    #select-color { color: #6d28d9; }
+    #disabled-input { color: #9d174d; background: #fdf2f8; }
+    #list-colors { margin: 0; padding-left: 20px; color: #1d4ed8; }
+    #list-colors li { margin: 2px 0; }
+    .shadow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .shadow-slot { border: 1px dashed #cbd5e1; border-radius: 12px; padding: 10px; background: #fcfcfd; min-height: 132px; }
+    .shadow-slot .slot-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .frame-panel { grid-column: 1 / -1; }
+    .frame-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .frame-grid iframe { width: 100%; height: 168px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .actions button {
+      cursor: pointer; border-radius: 10px; padding: 8px 12px; font-weight: 600;
+      background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;
+    }
+    .actions button:hover { background: #dbeafe; }
+    .actions button.secondary { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
+    #dynamic-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    #dynamic-area > * { border: 1px solid #e4e7ec; border-radius: 12px; padding: 12px; background: #fff; }
+    #dynamic-area img { display: block; width: 100%; height: 72px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+    #dynamic-area p { margin: 0; font-size: 13px; }
+    #late-host { display: block; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 10px; margin-top: 12px; min-height: 52px; background: #fcfcfd; }
+    .late-placeholder { font-size: 12px; color: var(--muted); }
+    .demo-red { color: #dc2626; font-weight: 700; font-size: 14px; }
+    .demo-blue { color: #2563eb; font-size: 12px; }
+    .demo-img { display: block; width: 100%; height: 62px; object-fit: cover; border-radius: 8px; margin: 6px 0; }
+    code { background: #f1f5f9; border-radius: 5px; padding: 1px 5px; font-size: 12px; color: #334155; }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .media-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .frame-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <div>
+        <h1>QuietView 功能验证页</h1>
+        <p>用于验证隐藏图片、文字置灰、动态内容、Shadow DOM 与 iframe 的测试页面。</p>
+      </div>
+      <span class="badge">测试夹具 · tests/fixture.html</span>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>图片与视觉媒体</h2>
+        <p class="hint">开启「隐藏图片」后下方内容应全部不可见，但布局保持稳定。</p>
+        <div class="media-grid">
+          <div class="media-item">
+            <img id="fixture-img" alt="示例插画" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fb923c'/%3E%3Cstop offset='1' stop-color='%23e11d48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='96' r='52' fill='%23fff7ed' opacity='.92'/%3E%3Cpath d='M0 360 L170 175 L310 300 L430 190 L640 360 Z' fill='%237c2d12' opacity='.72'/%3E%3Cpath d='M0 360 L90 250 L200 360 Z' fill='%239a3412' opacity='.8'/%3E%3C/svg%3E" width="640" height="360" />
+            <div class="label">img 插画</div>
+          </div>
+          <div class="media-item">
+            <svg id="fixture-svg" viewBox="0 0 120 86" role="img" aria-label="SVG 图形">
+              <rect width="120" height="86" fill="#ffedd5" />
+              <circle cx="38" cy="34" r="18" fill="#fb923c" />
+              <path d="M8 78 L46 44 L70 66 L90 50 L116 78 Z" fill="#c2410c" />
+            </svg>
+            <div class="label">内联 SVG</div>
+          </div>
+          <div class="media-item">
+            <canvas id="fixture-canvas" width="240" height="172"></canvas>
+            <div class="label">canvas 画布</div>
+          </div>
+          <div class="media-item">
+            <video id="fixture-video" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='640' height='360' fill='%230f766e'/%3E%3Ccircle cx='320' cy='180' r='70' fill='%23ccfbf1'/%3E%3Cpath d='M300 145 L365 180 L300 215 Z' fill='%230f766e'/%3E%3C/svg%3E" muted playsinline preload="none"></video>
+            <div class="label">video 封面</div>
+          </div>
+          <div class="media-item">
+            <div id="fixture-bg-inline" class="bg-box bg-inline" role="img" aria-label="内联背景图"></div>
+            <div class="label">内联 background-image</div>
+          </div>
+          <div class="media-item">
+            <div id="fixture-bg-class" class="bg-box bg-class" role="img" aria-label="样式表背景图"></div>
+            <div class="label">样式表 background-image</div>
+          </div>
+          <div class="media-item">
+            <div id="fixture-pseudo" class="pseudo-wrap"></div>
+            <div class="label">::before 背景图</div>
+          </div>
+          <div class="media-item">
+            <picture id="fixture-picture">
+              <source srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fb923c'/%3E%3Cstop offset='1' stop-color='%23e11d48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='96' r='52' fill='%23fff7ed' opacity='.92'/%3E%3Cpath d='M0 360 L170 175 L310 300 L430 190 L640 360 Z' fill='%237c2d12' opacity='.72'/%3E%3Cpath d='M0 360 L90 250 L200 360 Z' fill='%239a3412' opacity='.8'/%3E%3C/svg%3E" type="image/svg+xml" />
+              <img alt="picture 图片" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fb923c'/%3E%3Cstop offset='1' stop-color='%23e11d48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='96' r='52' fill='%23fff7ed' opacity='.92'/%3E%3Cpath d='M0 360 L170 175 L310 300 L430 190 L640 360 Z' fill='%237c2d12' opacity='.72'/%3E%3Cpath d='M0 360 L90 250 L200 360 Z' fill='%239a3412' opacity='.8'/%3E%3C/svg%3E" />
+            </picture>
+            <div class="label">picture</div>
+          </div>
+          <div class="media-item">
+            <div id="fixture-gradient" class="bg-box bg-gradient"></div>
+            <div class="label">CSS 渐变背景</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel text-demo">
+        <h2>文字颜色</h2>
+        <p class="hint">开启「文字置灰」后，文字（含占位符、表单、SVG 文本与渐变字）应统一为 <code>#666666</code>。</p>
+        <h3 id="colored-title">红色标题：统一文字颜色的效果</h3>
+        <p id="fill-color">通过 -webkit-text-fill-color 着色的蓝色文字</p>
+        <p id="gradient-text">渐变裁切文字 Gradient</p>
+        <p>普通段落文字与 <a id="link-color" href="#text">紫色链接</a> 都应变为灰色。</p>
+        <div class="inline-fields">
+          <input id="input-color" type="text" value="绿色输入文字" aria-label="输入框示例" />
+          <input id="placeholder-input" type="text" placeholder="占位符文字" aria-label="占位符示例" />
+          <button id="btn-color" type="button">红色按钮</button>
+          <input id="disabled-input" type="text" value="禁用输入框" disabled />
+        </div>
+        <select id="select-color" aria-label="下拉选择示例">
+          <option>紫色下拉选项</option>
+          <option>第二个选项</option>
+        </select>
+        <textarea id="textarea-color" aria-label="多行文本示例">橙色的多行文本内容</textarea>
+        <ul id="list-colors">
+          <li>列表文字一（蓝色）</li>
+          <li>列表文字二（蓝色）</li>
+        </ul>
+        <svg width="210" height="30" viewBox="0 0 210 30" aria-label="SVG 文本示例">
+          <rect width="210" height="30" rx="6" fill="#fff7ed" />
+          <text id="svg-text" x="10" y="20" font-size="14" fill="#b91c1c">SVG 红色文本 fill</text>
+        </svg>
+      </section>
+
+      <section class="panel">
+        <h2>Shadow DOM</h2>
+        <p class="hint">包含 open、嵌套 Shadow Root 以及 closed shadow root（通过 chrome.dom 穿透）。</p>
+        <div class="shadow-grid">
+          <div class="shadow-slot">
+            <div class="slot-label">open shadow root</div>
+            <div id="shadow-open"></div>
+          </div>
+          <div class="shadow-slot">
+            <div class="slot-label">嵌套 shadow root</div>
+            <div id="shadow-nested-outer"></div>
+          </div>
+          <div class="shadow-slot">
+            <div class="slot-label">closed shadow root</div>
+            <div id="shadow-closed"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>动态内容与容错</h2>
+        <p class="hint">验证 MutationObserver 与兜底扫描：动态插入、延迟挂载 Shadow Root、页面移除注入样式。</p>
+        <div class="actions">
+          <button id="btn-add-dynamic" type="button">追加动态内容</button>
+          <button id="btn-attach-late" type="button" class="secondary">给 #late-host 挂载 Shadow Root</button>
+          <button id="btn-remove-style" type="button" class="secondary">移除注入的 &lt;style&gt;</button>
+        </div>
+        <div id="late-host"><span class="late-placeholder">#late-host：点击按钮后在此挂载 Shadow DOM</span></div>
+        <div id="dynamic-area"></div>
+      </section>
+
+      <section class="panel frame-panel">
+        <h2>iframe</h2>
+        <p class="hint">每个 iframe 的内容脚本独立读取并监听同一份存储状态；可用 <code>?childOrigin=http://127.0.0.1:8766</code> 模拟跨域 iframe。</p>
+        <div class="frame-grid">
+          <div>
+            <div class="slot-label" style="font-size: 11px; color: #667085; margin-bottom: 6px;">iframe 子页面（file / 同源 / 可配置跨源）</div>
+            <iframe id="frame-same" title="iframe 子页面"></iframe>
+          </div>
+          <div>
+            <div class="slot-label" style="font-size: 11px; color: #667085; margin-bottom: 6px;">srcdoc iframe</div>
+            <iframe id="frame-srcdoc" title="srcdoc iframe"></iframe>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fb923c'/%3E%3Cstop offset='1' stop-color='%23e11d48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='96' r='52' fill='%23fff7ed' opacity='.92'/%3E%3Cpath d='M0 360 L170 175 L310 300 L430 190 L640 360 Z' fill='%237c2d12' opacity='.72'/%3E%3Cpath d='M0 360 L90 250 L200 360 Z' fill='%239a3412' opacity='.8'/%3E%3C/svg%3E";
+
+      // canvas 绘制示例图形
+      var canvas = document.getElementById('fixture-canvas');
+      var ctx = canvas.getContext('2d');
+      var grad = ctx.createLinearGradient(0, 0, 240, 172);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(1, '#6366f1');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 240, 172);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(178, 48, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#312e81';
+      ctx.beginPath();
+      ctx.moveTo(0, 172);
+      ctx.lineTo(74, 84);
+      ctx.lineTo(132, 142);
+      ctx.lineTo(178, 98);
+      ctx.lineTo(240, 172);
+      ctx.closePath();
+      ctx.fill();
+
+      // iframe 地址：默认同源 iframe-child.html，可通过 ?childOrigin=... 指定跨源地址
+      var params = new URLSearchParams(location.search);
+      var childOrigin = params.get('childOrigin');
+      var frame = document.getElementById('frame-same');
+      frame.src = childOrigin ? childOrigin.replace(/\/$/, '') + '/iframe-child.html' : 'iframe-child.html';
+
+      var srcdoc = '<!DOCTYPE html><html><head><style>' +
+        'body{margin:0;padding:16px;font-family:Segoe UI,Microsoft YaHei,sans-serif;background:#f0fdf4;color:#166534}' +
+        '.t{color:#be185d;font-size:17px;font-weight:700;margin:0 0 6px}' +
+        '.d{color:#1d4ed8;font-size:13px;margin:0 0 10px}' +
+        'img{width:100%;height:64px;object-fit:cover;border-radius:10px;display:block}' +
+        '</style></head><body><p class="t">srcdoc 彩色标题</p><p class="d">srcdoc iframe 说明文字</p>' +
+        '<img alt="srcdoc 图片" src="' + PHOTO + '"></body></html>';
+      document.getElementById('frame-srcdoc').srcdoc = srcdoc;
+
+      function shadowMarkup(mode) {
+        return '<style>' +
+          'h4{margin:0 0 4px;font-size:14px;color:' + (mode === 'closed' ? '#b45309' : '#be123c') + '}' +
+          'p{margin:0 0 6px;font-size:12px;color:#1d4ed8;line-height:1.5}' +
+          'img{display:block;width:100%;height:46px;object-fit:cover;border-radius:8px}' +
+          '</style>' +
+          '<h4 class="shadow-title">' + (mode === 'closed' ? 'closed 根标题' : 'shadow 根标题') + '</h4>' +
+          '<p class="shadow-copy">Shadow DOM 内部彩色文字</p>' +
+          '<img class="shadow-img" alt="shadow 图片" src="' + PHOTO + '">';
+      }
+
+      var openRoot = document.getElementById('shadow-open').attachShadow({ mode: 'open' });
+      openRoot.innerHTML = shadowMarkup('open');
+
+      var outerRoot = document.getElementById('shadow-nested-outer').attachShadow({ mode: 'open' });
+      outerRoot.innerHTML = '<style>p{margin:0 0 6px;font-size:12px;color:#0e7490}</style>' +
+        '<p class="nested-outer-copy">外层 Shadow 文字</p>' +
+        '<div id="nested-host"></div>';
+      var innerRoot = outerRoot.getElementById('nested-host').attachShadow({ mode: 'open' });
+      innerRoot.innerHTML = '<style>p{margin:0;font-size:12px;color:#9333ea;font-weight:700}</style>' +
+        '<p class="nested-inner-copy">内层嵌套 Shadow 文字</p>';
+
+      var closedRoot = document.getElementById('shadow-closed').attachShadow({ mode: 'closed' });
+      closedRoot.innerHTML = shadowMarkup('closed');
+      // 仅供测试脚本读取 closed root，模拟页面自身保留引用
+      window.__testClosedRoot = closedRoot;
+
+      // 动态插入内容（图片 + 彩色文字 + 新的 Shadow Host）
+      var dynamicCount = 0;
+      document.getElementById('btn-add-dynamic').addEventListener('click', function () {
+        dynamicCount += 1;
+        var card = document.createElement('div');
+        card.className = 'dynamic-card';
+        card.setAttribute('data-dynamic-index', String(dynamicCount));
+        var img = document.createElement('img');
+        img.src = PHOTO;
+        img.alt = '动态图片 ' + dynamicCount;
+        img.className = 'dynamic-img';
+        var text = document.createElement('p');
+        text.className = 'demo-red dynamic-text';
+        text.textContent = '动态插入文字 #' + dynamicCount + '（红色）';
+        card.appendChild(img);
+        card.appendChild(text);
+        if (dynamicCount === 1) {
+          var host = document.createElement('div');
+          host.id = 'dynamic-shadow-host';
+          card.appendChild(host);
+          var root = host.attachShadow({ mode: 'open' });
+          root.innerHTML = '<style>p{margin:6px 0 0;font-size:12px;color:#0369a1;font-weight:700}</style>' +
+            '<p class="dynamic-shadow-copy">动态插入的 Shadow DOM 文字</p>';
+        }
+        document.getElementById('dynamic-area').appendChild(card);
+      });
+
+      // 延迟给已有元素挂载 Shadow Root（不会触发 light DOM 变化，用于验证兜底扫描）
+      document.getElementById('btn-attach-late').addEventListener('click', function () {
+        var host = document.getElementById('late-host');
+        if (host.shadowRoot) return;
+        host.innerHTML = '';
+        var root = host.attachShadow({ mode: 'open' });
+        root.innerHTML = '<style>p{margin:0;font-size:12px;color:#c2410c;font-weight:700}img{display:block;width:100%;height:40px;object-fit:cover;border-radius:8px;margin-top:6px}</style>' +
+          '<p class="late-shadow-copy">延迟挂载的 Shadow Root 文字</p>' +
+          '<img class="late-shadow-img" alt="延迟挂载图片" src="' + PHOTO + '">';
+      });
+
+      // 模拟页面移除扩展注入的样式，验证自动恢复
+      document.getElementById('btn-remove-style').addEventListener('click', function () {
+        var style = document.getElementById('quietview-style');
+        if (style) style.remove();
+        document.documentElement.setAttribute('data-style-removed', 'true');
+      });
+    })();
+  </script>
+</body>
+</html>

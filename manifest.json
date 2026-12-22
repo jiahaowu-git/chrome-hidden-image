@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "隐图 QuietView · 隐藏图片与文字置灰",
+  "version": "2.0.0",
+  "description": "一键隐藏网页中的图片、背景图与视频画面，并将文字统一为中性灰。支持动态内容、Shadow DOM 与 iframe。",
+  "minimum_chrome_version": "119",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "隐图 QuietView",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+H"
+      }
+    }
+  }
+}

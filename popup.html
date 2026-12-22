@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>隐图 QuietView</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img class="brand-mark" src="icons/icon128.png" width="36" height="36" alt="" />
+        <div class="brand-text">
+          <h1 class="brand-title">隐图 <span class="brand-name">QuietView</span></h1>
+          <p class="brand-subtitle">隐藏图片 · 文字置灰</p>
+        </div>
+      </div>
+      <div class="status-chip" id="status-chip" data-active="false" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text" id="status-text">未启用</span>
+      </div>
+    </header>
+
+    <main class="controls">
+      <section class="card" id="card-images" data-on="false">
+        <div class="card-icon" aria-hidden="true">
+          <svg class="icon-image" viewBox="0 0 24 24" width="30" height="30" fill="none">
+            <rect x="3.5" y="5.5" width="17" height="14" rx="3.4" stroke="currentColor" stroke-width="2" />
+            <circle cx="16.7" cy="10.3" r="1.7" fill="currentColor" />
+            <path class="slash-gap" d="M5 4.4 19 19.6" stroke-width="5.8" stroke-linecap="round" />
+            <path d="M5 4.4 19 19.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <label class="card-label" for="toggle-hide-images">隐藏图片</label>
+          <p class="card-desc" id="desc-images">图片、SVG、画布与背景图</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-hide-images" role="switch" aria-label="隐藏图片" aria-describedby="desc-images" />
+          <span class="switch-track"><span class="switch-knob"></span></span>
+        </label>
+      </section>
+
+      <section class="card" id="card-text" data-on="false">
+        <div class="card-icon card-icon-text" aria-hidden="true"><span class="aa">Aa</span></div>
+        <div class="card-body">
+          <label class="card-label" for="toggle-hide-text-color">文字置灰</label>
+          <p class="card-desc" id="desc-text">忽略网页配色，统一为中性灰 <span class="swatch" aria-hidden="true"></span></p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-hide-text-color" role="switch" aria-label="文字置灰" aria-describedby="desc-text" />
+          <span class="switch-track"><span class="switch-knob"></span></span>
+        </label>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-note" id="footer-note" aria-live="polite">
+        <span class="footer-dot" aria-hidden="true"></span>
+        <span id="footer-note-text">切换后即时生效</span>
+      </span>
+      <kbd class="shortcut" title="快捷键：打开隐图面板">Alt+Shift+H</kbd>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
