@@ -12,7 +12,7 @@
 
 ## 简介
 
-**隐图 QuietView** 是一个零依赖、无后台 Service Worker 的 Manifest V3 浏览器扩展（Chrome / Edge 119+）。
+**隐图 QuietView** 是一个零依赖、无后台 Service Worker 的 Manifest V3 浏览器扩展（适用于 Chromium 119+ 的 Chrome / Edge）。
 
 - **隐藏图片**：隐藏网页里的 `<img>`、`<picture>`、内联 `<svg>`、`<canvas>`、`<video>` 画面、`[role="img"]`、图片型 `<object>`/`<embed>`，并移除元素与伪元素的 CSS `background-image`（含渐变背景）。
 - **文字置灰**：将页面文字统一为 `#666666`，覆盖 `color`、`-webkit-text-fill-color`、表单控件、`::placeholder`、`::marker`、光标与下划线颜色，以及 SVG `<text>` 的 `fill`。
@@ -29,7 +29,7 @@
 4. 点击「加载已解压的扩展程序」，选择本仓库根目录。
 5. 可将「隐图 QuietView」固定到工具栏，点击图标打开面板。
 
-> 要求 Chrome / Edge **119 及以上**（依赖 `match_origin_as_fallback` 与 `chrome.dom.openOrClosedShadowRoot`）。
+> 要求 Chromium **119 及以上**（依赖 `match_origin_as_fallback` 与 `chrome.dom.openOrClosedShadowRoot`）。完整回归在 Chromium 153 上完成，Edge 与更早版本未单独运行。
 
 ## 使用
 
@@ -103,7 +103,7 @@
 
 ## 开发与检查
 
-无需构建步骤，修改源码后在扩展管理页点击「刷新」即可。
+无需构建步骤，修改源码后在扩展管理页点击「刷新」即可。自动化回归环境为 Chromium 153（Chrome for Testing）+ BrowserSkill 0.7.1；页面侧行为由 BrowserSkill 直接操作与截图验证，扩展弹窗因浏览器自动化限制通过 CDP 打开 `chrome-extension://<id>/popup.html` 验证。
 
 ```bash
 # 静态检查（manifest、权限、图标尺寸、CSP、语法、关键能力等 78 项）
