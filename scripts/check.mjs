@@ -3,10 +3,13 @@
  * 隐图 QuietView · 零依赖静态检查脚本
  * 用法：npm run check （等价于 node scripts/check.mjs）
  */
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { inflateRawSync } from 'node:zlib';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { crc32 } from './pack.mjs';
+import { RUNTIME_FILES, zipFileName } from './runtime-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -31,6 +34,48 @@ function read(relPath) {
 function fileExists(relPath) {
   const full = join(ROOT, relPath);
   return existsSync(full) && statSync(full).isFile();
+}
+
+/**
+ * 读取并校验 zip（仅支持本仓库 pack.mjs 生成的标准 deflate/UTF-8 压缩包）。
+ * @param {string} zipPath
+ * @returns {Map<string, Buffer>}
+ */
+function readZipEntries(zipPath) {
+  const buf = readFileSync(zipPath);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i -= 1) {
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error('找不到 ZIP 结束记录');
+  const total = buf.readUInt16LE(eocd + 10);
+  let offset = buf.readUInt32LE(eocd + 16);
+  const entries = new Map();
+  for (let n = 0; n < total; n += 1) {
+    if (buf.readUInt32LE(offset) !== 0x02014b50) throw new Error('ZIP 中央目录损坏');
+    const method = buf.readUInt16LE(offset + 10);
+    const expectedCrc = buf.readUInt32LE(offset + 16);
+    const compressedSize = buf.readUInt32LE(offset + 20);
+    const size = buf.readUInt32LE(offset + 24);
+    const nameLen = buf.readUInt16LE(offset + 28);
+    const extraLen = buf.readUInt16LE(offset + 30);
+    const commentLen = buf.readUInt16LE(offset + 32);
+    const localOffset = buf.readUInt32LE(offset + 42);
+    const name = buf.subarray(offset + 46, offset + 46 + nameLen).toString('utf8');
+    if (buf.readUInt32LE(localOffset) !== 0x04034b50) throw new Error(`ZIP 本地文件头损坏：${name}`);
+    const localNameLen = buf.readUInt16LE(localOffset + 26);
+    const localExtraLen = buf.readUInt16LE(localOffset + 28);
+    const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+    const raw = buf.subarray(dataStart, dataStart + compressedSize);
+    const data = method === 0 ? Buffer.from(raw) : inflateRawSync(raw);
+    if (data.length !== size || crc32(data) !== expectedCrc) throw new Error(`ZIP 条目校验失败：${name}`);
+    entries.set(name, data);
+    offset += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
 }
 
 function pngSize(relPath) {
@@ -148,7 +193,44 @@ record(/background-image:\s*none/.test(contentJs), '隐藏图片覆盖 CSS 背�
 record(!/\.innerHTML\s*=/.test(contentJs + popupJs), '扩展脚本不使用 innerHTML 写入');
 record(!/document\.write\s*\(/.test(contentJs), '内容脚本不使用 document.write');
 
-/* 5. 测试夹具与文档资源 */
+/* 5. dist 打包产物校验（确保 zip 已随源码更新） */
+const distDir = join(ROOT, 'dist');
+const distZips = existsSync(distDir) ? readdirSync(distDir).filter((file) => file.toLowerCase().endsWith('.zip')) : [];
+record(existsSync(distDir) && distZips.length === 1, 'dist 目录存在且仅包含一个 zip', distZips.length ? `发现 ${distZips.length} 个 zip` : '缺少 zip，请运行 npm run pack');
+
+const expectedZipName = manifest ? zipFileName(manifest.version) : '';
+record(distZips.length === 1 && distZips[0] === expectedZipName, `dist 压缩包名称与版本一致（${expectedZipName}）`, distZips.join(', '));
+
+let zipEntries = null;
+let zipParseError = '';
+if (distZips.length === 1) {
+  try {
+    zipEntries = readZipEntries(join(distDir, distZips[0]));
+  } catch (err) {
+    zipParseError = err.message;
+  }
+}
+record(zipEntries !== null, 'dist 压缩包可正常读取', zipParseError || '未找到唯一 zip，请运行 npm run pack');
+
+if (zipEntries) {
+  const expectedSet = new Set(RUNTIME_FILES);
+  const names = [...zipEntries.keys()];
+  const missing = RUNTIME_FILES.filter((rel) => !zipEntries.has(rel));
+  const extra = names.filter((name) => !expectedSet.has(name));
+  record(missing.length === 0 && extra.length === 0, 'dist 压缩包仅包含运行时文件', `缺少：${missing.join(', ') || '无'}；多余：${extra.join(', ') || '无'}`);
+
+  const mismatched = [];
+  for (const rel of RUNTIME_FILES) {
+    if (!zipEntries.has(rel) || !fileExists(rel)) continue;
+    if (!readFileSync(join(ROOT, rel)).equals(zipEntries.get(rel))) mismatched.push(rel);
+  }
+  record(mismatched.length === 0 && missing.length === 0, 'dist 压缩包内容与当前源码一致', mismatched.length ? `已过期：${mismatched.join(', ')}（请运行 npm run pack）` : '压缩包缺少运行时文件（请运行 npm run pack）');
+} else {
+  record(false, 'dist 压缩包仅包含运行时文件', '未找到可读取的 zip，请运行 npm run pack');
+  record(false, 'dist 压缩包内容与当前源码一致', '未找到可读取的 zip，请运行 npm run pack');
+}
+
+/* 6. 测试夹具与文档资源 */
 record(fileExists('tests/fixture.html') && fileExists('tests/iframe-child.html'), '功能验证页 tests/fixture.html 存在');
 record(fileExists('docs/screenshots/popup-dark.png') && fileExists('docs/screenshots/popup-light.png'), '设计稿截图 docs/screenshots 存在');
 record(fileExists('README.md'), 'README.md 存在');

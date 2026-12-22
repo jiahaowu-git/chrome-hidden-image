@@ -4,6 +4,7 @@
   "private": true,
   "description": "隐图 QuietView — 一键隐藏网页图片并将文字统一为中性灰的 Chrome 扩展（Manifest V3，零依赖）",
   "scripts": {
+    "pack": "node scripts/pack.mjs",
     "check": "node scripts/check.mjs",
     "test": "node scripts/check.mjs"
   },

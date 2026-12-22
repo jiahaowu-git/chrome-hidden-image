@@ -12,13 +12,16 @@
 ## 常用命令
 
 ```bash
-npm run check                 # 零依赖静态检查（manifest、权限、图标、CSP、语法、关键能力等）
+npm run pack                  # 生成 dist/quietview-chrome-extension-v<version>.zip（仅含运行时文件）
+npm run check                 # 零依赖静态检查（manifest、权限、图标、CSP、语法、关键能力、dist zip 一致性等 83 项）
 node scripts/check.mjs        # 等价命令
 
 # 本地功能验证页（手动或浏览器自动化）
 python -m http.server 8765 --bind 127.0.0.1 --directory tests
 # http://127.0.0.1:8765/fixture.html
 ```
+
+> **每次修改扩展文件后都必须运行 `npm run pack` 重新生成 `dist/` 中的 zip**；`npm run check` 会校验 zip 是否存在、是否只含运行时文件、是否与当前源码一致，过期或缺失会直接失败。
 
 加载扩展：打开 `chrome://extensions` → 开启开发者模式 → 「加载已解压的扩展程序」→ 选择仓库根目录（无需构建）。修改后在扩展卡片点击刷新，并刷新被测页面。
 
@@ -32,6 +35,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory tests
 6. **弹窗合规**：遵守 MV3 CSP——无内联 `<script>`、无内联事件属性、无 `eval` / `new Function`、无远程字体/图片/脚本。保持 `role="switch"`、`aria-label`、`aria-live`、`:focus-visible` 与 `prefers-reduced-motion` 支持。
 7. **界面一致性**：`popup.css` 的深色/浅色变量、`popup.html` 的结构与 `docs/screenshots/` 中的 Ardot 设计稿保持一致。修改布局、颜色、文案或 Logo 时同步更新设计稿与截图。
 8. **零依赖**：不要引入打包器或运行时依赖。新增校验逻辑请写入 `scripts/check.mjs`，仅使用 Node 内置模块。
+9. **每次修改都更新 dist zip**：完成任何扩展代码、清单、弹窗或运行时图标改动后，必须运行 `npm run pack`，在 `dist/` 生成更新后的 `quietview-chrome-extension-v<version>.zip`。zip 内只允许包含 `scripts/runtime-files.mjs` 声明的运行时文件（`manifest.json`、`content.js`、`popup.html`、`popup.css`、`popup.js`、`icons/icon16.png`、`icons/icon32.png`、`icons/icon48.png`、`icons/icon128.png`）；不要放入 `tests/`、`scripts/`、`docs/`、`README.md`、`AGENTS.md`、`package.json`、`.git`、`dist/` 或 `icons/icon.svg`。若版本号变化，旧 zip 会自动清理，只保留最新一版。`dist/` 是被 `.gitignore` 忽略的本地构建产物，不提交到 Git。
 
 ## 文件地图
 
@@ -44,12 +48,15 @@ python -m http.server 8765 --bind 127.0.0.1 --directory tests
 | `docs/screenshots/` | 由 Ardot 导出的深色 / 浅色弹窗预览（README 引用） |
 | `tests/fixture.html` | 功能验证页：媒体、文字、Shadow DOM、动态内容、容错、iframe |
 | `tests/iframe-child.html` | iframe 子页面夹具 |
-| `scripts/check.mjs` | 78 项零依赖静态检查 |
-| `package.json` | 仅提供 `check` / `test` 脚本 |
+| `scripts/check.mjs` | 83 项零依赖静态检查（含 dist zip 完整性校验） |
+| `scripts/pack.mjs` | 零依赖 zip 打包脚本（`npm run pack`），输出到 `dist/` |
+| `scripts/runtime-files.mjs` | 打包白名单与 zip 命名规则（唯一来源） |
+| `dist/` | 本地打包产物目录（被 `.gitignore` 忽略），存放最新 zip |
+| `package.json` | 仅提供 `pack` / `check` / `test` 脚本 |
 
 ## 修改后的验证清单
 
-1. 运行 `npm run check`，确保全部通过。
+1. 运行 `npm run pack && npm run check`，确保 `dist/` 中的 zip 已按最新源码重新生成且全部检查通过；如只改了文档/测试等非运行时文件，zip 无需变化（check 只比对运行时文件）。
 2. 在浏览器中加载扩展，打开 `tests/fixture.html`，分别验证：
    - 仅「隐藏图片」：`img / svg / canvas / video / picture / 背景图 / 伪元素 / 渐变` 全部不可见，文字颜色保持原样，页面高度不塌陷；Shadow DOM 内图片同样隐藏。
    - 仅「文字置灰」：彩色标题、`-webkit-text-fill-color`、渐变字、链接、按钮、输入框、占位符、`select`、`textarea`、禁用控件、列表、SVG 文本、open / 嵌套 / closed Shadow DOM、iframe 文本全部为 `rgb(102, 102, 102)`。

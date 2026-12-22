@@ -96,9 +96,13 @@
 ├─ icons/                   # icon.svg 源文件与 16/32/48/128 PNG
 ├─ docs/screenshots/        # 设计稿导出的弹窗预览图
 ├─ tests/                   # 功能验证页（fixture.html / iframe-child.html）
-├─ scripts/check.mjs        # 零依赖静态检查
+├─ scripts/
+│  ├─ check.mjs             # 零依赖静态检查（83 项）
+│  ├─ pack.mjs              # 零依赖 zip 打包脚本
+│  └─ runtime-files.mjs     # 打包白名单与 zip 命名规则
+├─ dist/                    # 本地打包产物（不提交 Git）：quietview-chrome-extension-v<version>.zip
 ├─ AGENTS.md                # 面向 AI 编程代理的协作说明
-└─ package.json             # 仅包含 check / test 脚本，无运行时依赖
+└─ package.json             # 仅包含 pack / check / test 脚本，无运行时依赖
 ```
 
 ## 开发与检查
@@ -106,13 +110,23 @@
 无需构建步骤，修改源码后在扩展管理页点击「刷新」即可。自动化回归环境为 Chromium 153（Chrome for Testing）+ BrowserSkill 0.7.1；页面侧行为由 BrowserSkill 直接操作与截图验证，扩展弹窗因浏览器自动化限制通过 CDP 打开 `chrome-extension://<id>/popup.html` 验证。
 
 ```bash
-# 静态检查（manifest、权限、图标尺寸、CSP、语法、关键能力等 78 项）
+# 打包扩展（生成 dist/quietview-chrome-extension-v<version>.zip，仅含运行时文件）
+npm run pack
+
+# 静态检查（manifest、权限、图标尺寸、CSP、语法、关键能力、dist zip 一致性等 83 项）
 npm run check
 
 # 启动本地功能验证页
 python -m http.server 8765 --bind 127.0.0.1 --directory tests
 # 打开 http://127.0.0.1:8765/fixture.html
 ```
+
+### 打包与分发
+
+- 每次修改扩展文件后运行 `npm run pack`，会在 `dist/` 生成最新的 `quietview-chrome-extension-v<version>.zip`（旧 zip 自动清理）。`dist/` 与 `*.zip` 已被 `.gitignore` 忽略，属于本地构建产物，不会提交到 Git。
+- zip 内只包含运行所需文件：`manifest.json`、`content.js`、`popup.html`、`popup.css`、`popup.js`、`icons/icon16/32/48/128.png`，不包含测试、脚本、文档、配置或图标源文件。
+- 在 Chrome 中使用「打包扩展程序」：先解压 zip，打开 `chrome://extensions` → 开发者模式 → 「打包扩展程序」→ 选择解压后的目录（首次会生成 `.crx` 与 `.pem` 私钥，请妥善保存私钥）；也可以直接上传 zip 到 Chrome Web Store 开发者后台，或解压后通过「加载已解压的扩展程序」加载。
+- `npm run check` 会校验 `dist/` 中 zip 的文件清单与内容是否和当前源码一致；忘记重新打包会导致检查失败。
 
 `tests/fixture.html` 覆盖：`img` / `svg` / `canvas` / `video` / `picture`、内联与样式表背景图、伪元素背景、CSS 渐变、各类文字着色（含 `-webkit-text-fill-color`、占位符、表单、SVG 文本）、open / 嵌套 / closed Shadow DOM、动态插入、延迟挂载 Shadow Root、样式被移除后的自愈、同源与 srcdoc iframe。追加 `?childOrigin=http://127.0.0.1:8766` 并在 8766 端口启动同一目录即可验证跨域 iframe。
 
@@ -125,7 +139,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory tests
 - 修复：`-webkit-text-fill-color`、`::placeholder`、表单控件、SVG 文本 `fill` 等漏网颜色；`body` / 自定义元素的背景图遗漏。
 - 性能：移除每次 DOM 变化时对所有元素调用 `getComputedStyle` 与 500ms 全量轮询，改为事件驱动 + 1.5s 轻量兜底扫描。
 - 体验：弹窗实时反映状态（未启用 / 已启用 N 项），支持保存失败回滚提示、跨窗口状态同步与 `Alt+Shift+H` 快捷键。
-- 工程化：新增零依赖检查脚本、功能验证页、README 与 AGENTS.md；移除未使用的 `images/transparent.png`。
+- 工程化：新增零依赖检查脚本、功能验证页、README 与 AGENTS.md；新增 `npm run pack` 在 `dist/` 生成仅含运行时文件的发布 zip；移除未使用的 `images/transparent.png`。
 
 ## 已知限制
 
